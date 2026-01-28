@@ -1,0 +1,25 @@
+{
+  "name": "internet-workshop-demo-server",
+  "version": "1.0.0",
+  "description": "Demo server for Internet Workshop - URL anatomy, DNS, routing, TLS, CDN, CORS",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "PORT=3000 node server.js"
+  },
+  "keywords": [
+    "internet",
+    "dns",
+    "tls",
+    "cors",
+    "cdn",
+    "workshop",
+    "demo"
+  ],
+  "author": "Internet Workshop",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internet Workshop - Demo Server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .url-demo {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            word-break: break-all;
+            font-size: 0.95em;
+        }
+
+        .url-parts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .url-part {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .url-part strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .link-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .link-list li {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #764ba2;
+        }
+
+        .link-list a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link-list a:hover {
+            text-decoration: underline;
+        }
+
+        .link-list code {
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .demo-info {
+            background: #e8f4f8;
+            border-left: 4px solid #0288d1;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .demo-info strong {
+            color: #0288d1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        code {
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .terminal {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🌐 Internet Workshop Demo Server</h1>
+            <p>Explore URL anatomy, DNS, routing, TLS, CDN, and CORS</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- URL Anatomy Section -->
+        <section class="section">
+            <h2>Part 1: URL Anatomy</h2>
+
+            <div class="demo-info">
+                <strong>What you see in your browser:</strong> The address bar contains all the information needed to reach and display a resource on the internet.
+            </div>
+
+            <h3>Full URL Breakdown</h3>
+            <div class="url-demo">
+                https://demo.fewbytes.com:443/path/to/resource?query=param#fragment
+            </div>
+
+            <div class="url-parts">
+                <div class="url-part">
+                    <strong>Scheme</strong>
+                    <code>https</code>
+                    <p>Protocol (http, https, ftp, etc.)</p>
+                </div>
+                <div class="url-part">
+                    <strong>Authority</strong>
+                    <code>demo.fewbytes.com:443</code>
+                    <p>Host and port</p>
+                </div>
+                <div class="url-part">
+                    <strong>Path</strong>
+                    <code>/path/to/resource</code>
+                    <p>Server-side resource location</p>
+                </div>
+                <div class="url-part">
+                    <strong>Query</strong>
+                    <code>?query=param</code>
+                    <p>Server-side parameters</p>
+                </div>
+                <div class="url-part">
+                    <strong>Fragment</strong>
+                    <code>#fragment</code>
+                    <p>Client-side only (not sent to server)</p>
+                </div>
+            </div>
+
+            <h3>Try These Links</h3>
+            <ul class="link-list">
+                <li><a href="#section-dns">Jump to DNS section (fragment)</a> - <code>#section-dns</code></li>
+                <li><a href="?demo=1">Add query parameter</a> - <code>?demo=1</code></li>
+                <li><a href="/path/example">Navigate to different path</a> - <code>/path/example</code></li>
+                <li><a href="/resource?search=internet&type=demo#results">Complex URL</a> - All components combined</li>
+            </ul>
+        </section>
+
+        <!-- DNS Section -->
+        <section class="section" id="section-dns">
+            <h2>Part 2: DNS Resolution</h2>
+
+            <div class="demo-info">
+                <strong>Try this in your terminal:</strong>
+                <div class="terminal">$ dig +trace demo.fewbytes.com</div>
+                Watch the resolution path from root → TLD → authoritative nameserver
+            </div>
+
+            <h3>DNS Hierarchy for demo.fewbytes.com</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Level</th>
+                        <th>Server</th>
+                        <th>What it tells you</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Root</strong></td>
+                        <td>. (13 logical root servers)</td>
+                        <td>Location of .com TLD servers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TLD</strong></td>
+                        <td>.com registry (Verisign)</td>
+                        <td>Location of fewbytes.com nameservers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Authoritative</strong></td>
+                        <td>Cloudflare nameservers</td>
+                        <td>A/AAAA record pointing to this server</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>DNS Record Types</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Purpose</th>
+                        <th>Example</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>A</strong></td>
+                        <td>IPv4 address</td>
+                        <td><code>192.0.2.1</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>AAAA</strong></td>
+                        <td>IPv6 address</td>
+                        <td><code>2001:db8::1</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CNAME</strong></td>
+                        <td>Alias to another domain</td>
+                        <td><code>www.fewbytes.com → fewbytes.com</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>NS</strong></td>
+                        <td>Nameserver</td>
+                        <td><code>ns-1.cloudflare.com</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>MX</strong></td>
+                        <td>Mail exchange</td>
+                        <td><code>mail.fewbytes.com</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- IP Routing Section -->
+        <section class="section" id="section-routing">
+            <h2>Part 3: IP Routing & BGP</h2>
+
+            <div class="demo-info">
+                <strong>Try this in your terminal:</strong>
+                <div class="terminal">$ traceroute demo.fewbytes.com</div>
+                Watch the hops from your location to this server
+            </div>
+
+            <h3>Autonomous Systems</h3>
+            <p>The Internet is a "network of networks". Each network (ISP, datacenter, university) is an Autonomous System (AS) identified by an AS Number (ASN).</p>
+
+            <h3>Geography ≠ Topology</h3>
+            <p>Packets don't always follow the shortest physical path. They follow business agreements (peering, transit). Your traffic might go through multiple countries to reach a server in the same city!</p>
+
+            <div class="url-demo">
+                Example: London → Amsterdam (IXP) → Manchester<br>
+                Physical distance: ~200 miles<br>
+                Network path: ~800 miles (via peering point)
+            </div>
+        </section>
+
+        <!-- TLS & CDN Section -->
+        <section class="section" id="section-tls">
+            <h2>Part 4: TLS & CDNs</h2>
+
+            <div class="demo-info">
+                <strong>Measure TLS handshake cost:</strong>
+                <div class="terminal">$ curl -w "DNS: %{time_namelookup}\nTCP: %{time_connect}\nTLS: %{time_appconnect}\nTotal: %{time_total}\n" \<br>&nbsp;&nbsp;-o /dev/null -s https://demo.fewbytes.com</div>
+            </div>
+
+            <h3>TLS Handshake Timeline</h3>
+            <ol style="margin: 20px 0; padding-left: 20px;">
+                <li><strong>TCP Handshake</strong> (SYN, SYN-ACK, ACK) - 1 RTT</li>
+                <li><strong>TLS ClientHello</strong> - 1 RTT</li>
+                <li><strong>TLS ServerHello + Key Exchange</strong> - 1 RTT</li>
+                <li><strong>Data Transfer</strong> - Encrypted</li>
+            </ol>
+
+            <h3>CDN Benefits</h3>
+            <ul style="margin: 20px 0; padding-left: 20px;">
+                <li><strong>Edge Termination:</strong> Cloudflare PoP (Point of Presence) terminates TLS closer to you</li>
+                <li><strong>GeoDNS:</strong> DNS resolves to the nearest PoP</li>
+                <li><strong>Caching:</strong> Content cached at edge locations</li>
+                <li><strong>Performance:</strong> Reduced latency and handshake cost</li>
+            </ul>
+
+            <p>This server is served through Cloudflare's global CDN network.</p>
+        </section>
+
+        <!-- CORS Section -->
+        <section class="section" id="section-cors">
+            <h2>Part 5A: Browser - CORS</h2>
+
+            <div class="demo-info">
+                <strong>Open DevTools (F12) → Console and try this:</strong>
+                <div class="terminal">fetch('https://demo.fewbytes.com/api/demo', {<br>&nbsp;&nbsp;method: 'POST',<br>&nbsp;&nbsp;headers: {'Content-Type': 'application/json'},<br>&nbsp;&nbsp;body: JSON.stringify({test: 'data'})<br>})<br>.then(r => r.json())<br>.then(console.log)</div>
+            </div>
+
+            <h3>Same-Origin Policy</h3>
+            <p><strong>Origin</strong> = Protocol + Host + Port</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>URL</th>
+                        <th>Compared to https://demo.fewbytes.com</th>
+                        <th>Same Origin?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>https://demo.fewbytes.com/path</code></td>
+                        <td>Same scheme, host, port</td>
+                        <td>✅ Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>http://demo.fewbytes.com</code></td>
+                        <td>Different scheme</td>
+                        <td>❌ No</td>
+                    </tr>
+                    <tr>
+                        <td><code>https://demo.fewbytes.com:8080</code></td>
+                        <td>Different port</td>
+                        <td>❌ No</td>
+                    </tr>
+                    <tr>
+                        <td><code>https://fewbytes.com</code></td>
+                        <td>Different host</td>
+                        <td>❌ No</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>CORS Headers</h3>
+            <p>The server responds with CORS headers to allow or deny cross-origin requests:</p>
+
+            <div class="url-demo">
+                Access-Control-Allow-Origin: https://demo.fewbytes.com<br>
+                Access-Control-Allow-Methods: GET, POST, OPTIONS<br>
+                Access-Control-Allow-Headers: Content-Type
+            </div>
+        </section>
+
+        <!-- Browser Performance Section -->
+        <section class="section" id="section-perf">
+            <h2>Part 5B: Browser - Performance</h2>
+
+            <h3>Connection Limits</h3>
+            <p>Browsers limit parallel connections per domain (usually 6):</p>
+            <ul style="margin: 20px 0; padding-left: 20px;">
+                <li><strong>Old solution:</strong> Domain sharding (using multiple domains)</li>
+                <li><strong>Modern solution:</strong> HTTP/2 multiplexing (multiple requests on 1 connection)</li>
+            </ul>
+
+            <h3>HTTP/2 Advantages</h3>
+            <ul style="margin: 20px 0; padding-left: 20px;">
+                <li><strong>Multiplexing:</strong> Multiple requests over single TCP connection</li>
+                <li><strong>Header Compression:</strong> HPACK reduces header size</li>
+                <li><strong>Server Push:</strong> Server can push resources proactively</li>
+            </ul>
+
+            <h3>Caching</h3>
+            <div class="url-demo">
+                Cache-Control: max-age=3600<br>
+                ETag: "33a64df551"<br>
+                If-None-Match: "33a64df551" → 304 Not Modified
+            </div>
+
+            <p>Open DevTools (F12) → Network tab to see these headers in action.</p>
+        </section>
+
+        <!-- API Endpoints -->
+        <section class="section" id="section-api">
+            <h2>API Endpoints for Testing</h2>
+
+            <h3>CORS Test Endpoint</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Method</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>/api/demo</code></td>
+                        <td>POST</td>
+                        <td>Test preflight CORS request (OPTIONS)</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/headers</code></td>
+                        <td>GET</td>
+                        <td>Returns request headers received by server</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/timing</code></td>
+                        <td>GET</td>
+                        <td>Returns server processing time info</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Server Info -->
+        <section class="section" id="section-info">
+            <h2>Server Information</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Domain</strong></td>
+                        <td><code>demo.fewbytes.com</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>DNS</strong></td>
+                        <td>Cloudflare Nameservers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CDN</strong></td>
+                        <td>Cloudflare Global Network</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TLS/SSL</strong></td>
+                        <td>Cloudflare Free SSL Certificate</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Protocol</strong></td>
+                        <td>HTTP/2</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <footer>
+        <p>Internet Workshop Demo Server | Built for educational purposes</p>
+        <p><a href="#" style="color: #667eea; text-decoration: none;">↑ Back to top</a></p>
+    </footer>
+</body>
+</html>
