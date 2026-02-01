@@ -144,18 +144,17 @@ What exactly are we typing?
 
 # Deconstructing the URL
 
-`https://www.example.com:443/path/to/resource?query=param#fragment`
+```
+https://www.example.com:443/path/to/resource?query=param#fragment
+|_____|  |__________________|___|  |_______________||__________|
+Scheme        Host          Port      Path          Query Fragment
+```
 
-<br>
-
-- **Scheme:** `https` (Protocol)
-- **Authority:** `www.example.com:443`
-  - **Userinfo:** (optional, e.g. `user:pass@`)
-  - **Host:** `www.example.com` (DNS name or IP)
-  - **Port:** `443` (Default for HTTPS)
-- **Path:** `/path/to/resource`
-- **Query:** `?query=param`
-- **Fragment:** `#fragment` (Client-side only)
+**Key points:**
+- **Scheme:** Protocol (http/https)
+- **Host:** Domain name → resolved by DNS
+- **Port:** 443 (HTTPS default)
+- **Fragment:** Never sent to server (client-side only!)
 
 ---
 layout: section
@@ -171,11 +170,20 @@ A global distributed cooperative database
 
 # DNS Hierarchy
 
-The "dot" at the end: `www.example.com.`
+```
+www.example.com.
+         |
+     ┌───┼───┐
+     ▼   ▼   ▼
+   Root  TLD  Authoritative
+    |    |     |
+  ICANN Verisign  Your registrar
+```
 
-1.  **Root (`.`)**: Managed by ICANN (13 logical root servers)
-2.  **TLD (`.com`)**: Top-Level Domain Registry (e.g., Verisign)
-3.  **Authoritative (`example.com`)**: Managed by the domain owner (via Registrar)
+**3 levels of servers:**
+1. **Root (`.`)** → Tells you who handles `.com`
+2. **TLD (`.com`)** → Tells you who handles `example.com`
+3. **Authoritative** → Tells you the actual IP address
 
 ---
 layout: two-cols-header
@@ -272,12 +280,15 @@ Different clients often see different DNS topology and answers!
 
 # DNS Caching Layers
 
-Where is the IP stored?
+Browser → OS → Router → ISP → Internet
 
-1.  **Browser Cache** (Chrome: `chrome://net-internals/#dns`)
-2.  **OS Cache** (Windows: `ipconfig /displaydns`, macOS: `mDNSResponder`, Linux: `sudo resolvectl show-cache`)
-3.  **Router / Local DNS**
-4.  **ISP Resolver** / Public Resolver (8.8.8.8, 1.1.1.1)
+Each layer caches answers to avoid repeated queries.
+
+**Check your caches:**
+- Browser: `chrome://net-internals/#dns`
+- macOS: `mDNSResponder`
+- Linux: `sudo resolvectl show-cache`
+- Public resolvers: 8.8.8.8, 1.1.1.1
 
 ---
 layout: two-cols-header
@@ -327,29 +338,38 @@ layout: two-cols-header
 
 # DNS and Your Backend
 
-A quick note: DNS doesn't stop at the browser
+Backend apps have their own DNS caches!
 
 ::left::
 
-### Multiple Cache Layers
-- **Browser cache** (what we covered)
-- **Application cache** (Node.js, JVM, etc.)
-- **OS resolver cache**
-- **K8s cluster resolver** (CoreDNS)
-
-### Important Gotchas
-- Backend apps have **separate caches** from the browser
-- **JVM:** Caches DNS indefinitely by default (!)
-- **K8s:** Extra resolver layer with its own cache
-- DNS changes may not propagate immediately to backends
+### Browser vs Backend
+- **Browser cache:** What we covered
+- **Backend cache:** Separate, independent
+- Apps don't share the browser's DNS answers
 
 ::right::
 
-### Example: What Happens?
-1. Browser resolves `api.example.com` → 1.2.3.4
-2. Backend app resolves same → **might get 1.2.3.5** (different cache!)
-3. In Kubernetes: **Another resolver layer** (CoreDNS) might return different answer
-4. JVM caches result **forever** until app restarts
+### Key Gotcha
+DNS changes don't propagate instantly to backends.
+
+Example:
+- `api.example.com` → Browser sees 1.2.3.4
+- `api.example.com` → Backend sees 1.2.3.5 ✗
+
+---
+
+# Backend DNS: The JVM Trap
+
+Java caches DNS **forever** by default.
+
+```bash
+# Check your JVM settings
+java -Dsun.net.inetaddr.ttl=60 MyApp
+```
+
+Other platforms vary. Kubernetes adds **another** resolver layer (CoreDNS).
+
+**Plan for DNS changes** during deployments!
 
 ---
 layout: section
@@ -494,38 +514,37 @@ Why do we need certificates?
 layout: two-cols-header
 ---
 
-# Certificate Authorities (CAs)
+# The Certificate Trust Chain
 
-Who can sign certificates?
+Browsers trust certificates through a chain.
 
 ::left::
 
-### The Trust Chain
-1. **Root CAs** (DigiCert, Sectigo, GoDaddy, etc.)
-   - Pre-installed in your OS/browser
-   - Sign "Intermediate" certificates
-2. **Intermediate CAs**
-   - Sign actual website certificates
-3. **End Entity Certificate**
-   - Installed on the web server
-
-### Why the Chain?
-- Protects root CA private key (offline storage)
-- Allows revocation of intermediate CAs if compromised
+### 3 Levels
+1. **Root CA** (pre-installed in OS)
+2. **Intermediate CA** (signs your cert)
+3. **Your Certificate** (on your server)
 
 ::right::
 
-### Let's Encrypt
-- **Free**, automated, open-source CA
-- Issues certificates valid for 90 days (forces automation)
-- Revolutionized HTTPS adoption
-- Uses **ACME protocol** for certificate issuance
-- Powers ~43% of all websites today
+### Why a Chain?
+- Root CA stays offline (secure)
+- Intermediate CA can be revoked if hacked
+- Simple but powerful
 
-### How Let's Encrypt Works
+---
+
+# Let's Encrypt: Free HTTPS
+
+Automated certificate management for everyone.
+
+- **90-day certificates** (forces automation)
+- **Free and open-source**
+- Powers ~43% of websites
+- **ACME protocol** handles renewals automatically
+
 ```bash
-# Automated renewal every 90 days
-certbot renew --quiet
+certbot renew  # That's it!
 ```
 
 ---
@@ -545,29 +564,20 @@ If RTT is 100ms:
 - **Total Overhead:** ~300ms before first byte!
 
 ---
-layout: two-cols-header
----
 
-# What Causes Latency?
+# The Latency Surprise
 
-It's not just distance.
+**It's not just distance.**
 
-::left::
+Speed of light: ~200,000 km/s
+London ↔ NYC: ~55ms RTT
 
-### Speed of Light
-- Fiber optics: ~200,000 km/s (approx. 2/3c).
-- London <-> NYC (5,500km): ~55ms RTT.
-- *Physics is fast.*
+But physics is fast. **Processing delays** are the real killer:
+- Router queuing (Bufferbloat)
+- Network congestion
+- Packet retransmission
 
-::right::
-
-### Processing Delay (The Real Killer)
-- **Serialization:** Putting bits on the wire.
-- **Queueing:** Waiting in router buffers (Bufferbloat).
-- **Switching:** Router CPU making decisions.
-- **Congestion:** Packet loss & retransmission.
-
-<p class="note">Every hop adds processing time. A 10km path with 10 bad routers is slower than a 1000km direct link.</p>
+**Rule of thumb:** A 10km path through bad routers is slower than a 1000km direct link.
 
 ---
 
@@ -704,20 +714,21 @@ layout: section
 
 ---
 
-# Browser Constraints & Optimization
+# Browser Optimization: The Basics
 
 ### Connection Limits
-Browsers limit parallel connections per domain (usually 6).
-- **Solution:** Domain Sharding (old), HTTP/2 Multiplexing (new).
+Browsers limit to ~6 parallel connections per domain.
 
-### HTTP/2 & HTTP/3
-- **Multiplexing:** Multiple requests over a single TCP connection.
-- **Header Compression:** HPACK.
-- **Server Push.**
+**Solution:** HTTP/2 multiplexes many requests over one connection.
 
-### Caching
-- `Cache-Control: max-age=3600`
-- `ETag` / `If-None-Match` (304 Not Modified)
+### Caching Headers
+```
+Cache-Control: max-age=3600      # Cache for 1 hour
+ETag: "abc123"                   # Check if file changed
+If-None-Match: "abc123" → 304    # Not modified, use cache
+```
+
+DevTools tip: Check the **Network tab** to see what's cached.
 
 ---
 layout: end

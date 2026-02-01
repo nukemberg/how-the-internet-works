@@ -215,9 +215,9 @@ locals {
               # Update system
               yum update -y | systemd-cat -t bootstrap
 
-              # Install Node.js
-              curl -sL https://rpm.nodesource.com/setup_20.x | bash - | systemd-cat -t bootstrap
-              yum install -y nodejs | systemd-cat -t bootstrap
+              # Install Node.js 16 (compatible with Amazon Linux 2 glibc 2.26)
+              curl -fsSL https://nodejs.org/dist/v16.20.2/node-v16.20.2-linux-x64.tar.xz | tar -xJ -C /usr/local --strip-components=1 >> /var/log/setup.log 2>&1
+              echo "Node.js installed: $(node --version)" | systemd-cat -t bootstrap
 
               # Create app directory
               mkdir -p /opt/demo-server
@@ -225,63 +225,145 @@ locals {
 
               # Create systemd service
               cat > /etc/systemd/system/demo-server.service <<'SERVICEEOF'
-              [Unit]
-              Description=Internet Workshop Demo Server
-              After=network.target
+[Unit]
+Description=Internet Workshop Demo Server
+After=network.target
 
-              [Service]
-              Type=simple
-              User=ec2-user
-              WorkingDirectory=/opt/demo-server
-              ExecStart=/usr/bin/node /opt/demo-server/server.js
-              Restart=always
-              RestartSec=10
-              StandardOutput=journal
-              StandardError=journal
-              Environment="NODE_ENV=production"
-              Environment="PORT=3000"
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/opt/demo-server
+ExecStart=/usr/local/bin/node /opt/demo-server/server.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+Environment="NODE_ENV=production"
+Environment="PORT=3000"
 
-              [Install]
-              WantedBy=multi-user.target
-              SERVICEEOF
+[Install]
+WantedBy=multi-user.target
+SERVICEEOF
 
               # Set permissions
               chown -R ec2-user:ec2-user /opt/demo-server
-              chmod +x /opt/demo-server/server.js
 
-              # Enable and start service
+              # Enable service (will start after files are uploaded)
               systemctl daemon-reload >> /var/log/setup.log 2>&1
               systemctl enable demo-server >> /var/log/setup.log 2>&1
-              systemctl start demo-server >> /var/log/setup.log 2>&1
 
-              # Install Nginx as reverse proxy
+              # Install Nginx
               amazon-linux-extras install -y nginx1 >> /var/log/setup.log 2>&1
 
+              # Disable default server block in nginx.conf
+              sed -i '38,55s/^/#/' /etc/nginx/nginx.conf
+
+              # Create webroot for Let's Encrypt validation
+              mkdir -p /var/www/certbot
+
+              # Create initial nginx config (HTTP only, for Let's Encrypt validation)
               cat > /etc/nginx/conf.d/demo-server.conf <<'NGINXEOF'
-              upstream demo_server {
-                  server 127.0.0.1:3000;
-              }
+upstream demo_server {
+    server 127.0.0.1:3000;
+}
 
-              server {
-                  listen 80 default_server;
-                  listen [::]:80 default_server;
-                  server_name _;
+server {
+    listen 80;
+    listen [::]:80;
+    server_name demo.fewbytes.com;
 
-                  location / {
-                      proxy_pass http://demo_server;
-                      proxy_set_header Host $host;
-                      proxy_set_header X-Real-IP $remote_addr;
-                      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                      proxy_set_header X-Forwarded-Proto $scheme;
-                  }
-              }
-              NGINXEOF
+    # Let's Encrypt validation
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        proxy_pass http://demo_server;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+NGINXEOF
 
               # Enable and start Nginx
               systemctl enable nginx >> /var/log/setup.log 2>&1
               systemctl start nginx >> /var/log/setup.log 2>&1
 
-              echo "Setup complete" | systemd-cat -t bootstrap
+              # Install Certbot
+              yum install -y certbot >> /var/log/setup.log 2>&1
+
+              # Wait for DNS to propagate and nginx to be ready
+              sleep 10
+
+              # Get Let's Encrypt certificate
+              certbot certonly --webroot -w /var/www/certbot \
+                -d demo.fewbytes.com \
+                --non-interactive --agree-tos \
+                --email noreply@fewbytes.com >> /var/log/setup.log 2>&1
+
+              # Update nginx config with HTTPS
+              cat > /etc/nginx/conf.d/demo-server.conf <<'NGINXEOF'
+upstream demo_server {
+    server 127.0.0.1:3000;
+}
+
+# HTTP - redirect to HTTPS
+server {
+    listen 80;
+    listen [::]:80;
+    server_name demo.fewbytes.com;
+
+    # Let's Encrypt validation
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    # Redirect all other traffic to HTTPS
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# HTTPS
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name demo.fewbytes.com;
+
+    # SSL certificate
+    ssl_certificate /etc/letsencrypt/live/demo.fewbytes.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/demo.fewbytes.com/privkey.pem;
+
+    # SSL configuration
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384';
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+
+    location / {
+        proxy_pass http://demo_server;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+NGINXEOF
+
+              # Reload nginx with HTTPS config
+              systemctl reload nginx >> /var/log/setup.log 2>&1
+
+              echo "Setup complete with HTTPS" | systemd-cat -t bootstrap
               EOF
 }
 

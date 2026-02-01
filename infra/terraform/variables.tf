@@ -1,14 +1,13 @@
 variable "aws_region" {
   description = "AWS region"
   type        = string
-#  default     = "me-south-1"
-  default     = "eu-central-1"
+  default     = "me-central-1"
 }
 
 variable "instance_type" {
-  description = "EC2 instance type (t2.micro is free tier)"
+  description = "EC2 instance type (t3.micro is free tier)"
   type        = string
-  default     = "t2.micro"
+  default     = "t3.micro"
 }
 
 variable "ssh_cidr" {
