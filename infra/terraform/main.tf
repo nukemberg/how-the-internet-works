@@ -270,7 +270,7 @@ upstream demo_server {
 server {
     listen 80;
     listen [::]:80;
-    server_name demo.fewbytes.com;
+    server_name demo.fewbytes.com demo1.fewbytes.com;
 
     # Let's Encrypt validation
     location /.well-known/acme-challenge/ {
@@ -299,7 +299,7 @@ NGINXEOF
 
               # Get Let's Encrypt certificate
               certbot certonly --webroot -w /var/www/certbot \
-                -d demo.fewbytes.com \
+                -d demo.fewbytes.com -d demo1.fewbytes.com \
                 --non-interactive --agree-tos \
                 --email noreply@fewbytes.com >> /var/log/setup.log 2>&1
 
@@ -313,7 +313,7 @@ upstream demo_server {
 server {
     listen 80;
     listen [::]:80;
-    server_name demo.fewbytes.com;
+    server_name demo.fewbytes.com demo1.fewbytes.com;
 
     # Let's Encrypt validation
     location /.well-known/acme-challenge/ {
@@ -326,12 +326,45 @@ server {
     }
 }
 
-# HTTPS
+# HTTPS - demo.fewbytes.com
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
     server_name demo.fewbytes.com;
+
+    # SSL certificate
+    ssl_certificate /etc/letsencrypt/live/demo.fewbytes.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/demo.fewbytes.com/privkey.pem;
+
+    # SSL configuration
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384';
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+
+    location / {
+        proxy_pass http://demo_server;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# HTTPS - demo1.fewbytes.com (CORS demo)
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name demo1.fewbytes.com;
 
     # SSL certificate
     ssl_certificate /etc/letsencrypt/live/demo.fewbytes.com/fullchain.pem;
