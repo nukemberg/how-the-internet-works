@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS Interactive Demo - Internet Workshop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #555;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #667eea;
+            color: white;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #229954;
+        }
+
+        button.warning {
+            background: #f39c12;
+        }
+
+        button.warning:hover {
+            background: #d68910;
+        }
+
+        .console {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .console-line {
+            margin: 4px 0;
+            padding: 4px 0;
+        }
+
+        .console-line.success {
+            color: #4ec9b0;
+        }
+
+        .console-line.error {
+            color: #f48771;
+        }
+
+        .console-line.info {
+            color: #9cdcfe;
+        }
+
+        .console-line.warning {
+            color: #dcdcaa;
+        }
+
+        .code-block {
+            background: #f4f4f4;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .error-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.success {
+            background: #4caf50;
+        }
+
+        .status-indicator.error {
+            background: #f44336;
+        }
+
+        .status-indicator.warning {
+            background: #ff9800;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+            max-width: 400px;
+            margin: 10px 0;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge.preflight {
+            background: #ff9800;
+            color: white;
+        }
+
+        .badge.simple {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge.blocked {
+            background: #f44336;
+            color: white;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+
+        .network-hint {
+            background: #fff9c4;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border-left: 4px solid #fbc02d;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: #17a2b8;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #138496;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 CORS Interactive Demo</h1>
+        <div class="intro">
+            <p><strong>Welcome to the CORS Workshop!</strong> This interactive demo will help you understand Cross-Origin Resource Sharing (CORS) by showing you real examples.</p>
+            <p>Open your browser's <strong>DevTools</strong> (F12) and go to the <strong>Network</strong> tab to see the requests in action!</p>
+        </div>
+
+        <!-- Section 1: Same-Origin vs Cross-Origin -->
+        <h2>1. Same-Origin vs Cross-Origin</h2>
+        <div class="section">
+            <div class="info-box">
+                <strong>Origin = Protocol + Host + Port</strong><br>
+                Current origin: <code id="current-origin"></code>
+            </div>
+
+            <p>When your JavaScript tries to fetch data from a different origin, the browser enforces the <strong>Same-Origin Policy</strong>.</p>
+
+            <div class="button-group">
+                <button onclick="testSameOrigin()" class="success">Test Same-Origin Request ✓</button>
+                <button onclick="testCrossOrigin()" class="danger">Test Cross-Origin (Blocked) ✗</button>
+            </div>
+
+            <div class="network-hint">
+                💡 <strong>Tip:</strong> Watch the Network tab! Same-origin works without CORS headers.
+            </div>
+        </div>
+
+        <!-- Section 2: Simple CORS Requests -->
+        <h2>2. Simple CORS Requests <span class="badge simple">No Preflight</span></h2>
+        <div class="section">
+            <p>Simple requests (GET, HEAD, POST with simple content-types) don't trigger a preflight OPTIONS request.</p>
+
+            <div class="button-group">
+                <button onclick="testSimpleCORS()">Send Simple GET Request</button>
+            </div>
+
+            <div class="code-block">
+fetch('/api/cors/simple')
+  .then(r => r.json())
+  .then(data => console.log(data));
+                <button class="copy-btn" onclick="copyCode(this.previousElementSibling.textContent)">Copy</button>
+            </div>
+
+            <div class="info-box">
+                <strong>Look for:</strong> Single request in Network tab. Check the response headers for <code>Access-Control-Allow-Origin: *</code>
+            </div>
+        </div>
+
+        <!-- Section 3: Preflight Requests -->
+        <h2>3. Preflight CORS Requests <span class="badge preflight">OPTIONS + Actual Request</span></h2>
+        <div class="section">
+            <p>Complex requests (POST with JSON, custom headers, PUT/DELETE) trigger a preflight OPTIONS request first.</p>
+
+            <div class="success-box">
+                <strong>🎯 Cross-Origin Setup</strong>
+                <p>This page is on <code>demo.fewbytes.com</code> but makes requests to <code>demo1.fewbytes.com</code></p>
+                <p>Different subdomain = <strong>Cross-Origin</strong> = CORS preflight required! ✓</p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="testPreflightCORS()">Send POST with JSON (Cross-Origin)</button>
+            </div>
+
+            <div class="code-block">
+// This request goes to demo1.fewbytes.com (cross-origin!)
+fetch('https://demo1.fewbytes.com/api/cors/preflight', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'Workshop' })
+})
+  .then(r => r.json())
+  .then(data => console.log(data));
+                <button class="copy-btn" onclick="copyCode(this.previousElementSibling.textContent)">Copy</button>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Watch the Network tab!</strong> You should see <strong>TWO</strong> requests:
+                <ol style="margin-top: 10px;">
+                    <li><strong>OPTIONS</strong> demo1.fewbytes.com/api/cors/preflight (preflight) - Browser asking "is this allowed?"</li>
+                    <li><strong>POST</strong> demo1.fewbytes.com/api/cors/preflight (actual request) - Your actual data</li>
+                </ol>
+                <p style="margin-top: 10px;"><strong>💡 Tip:</strong> Filter for "demo1" in the Network tab to only see cross-origin requests!</p>
+            </div>
+        </div>
+
+        <!-- Section 4: CORS Failure -->
+        <h2>4. CORS Failure <span class="badge blocked">Browser Blocked</span></h2>
+        <div class="section">
+            <p>When a server doesn't send CORS headers, the browser blocks the response (even though the server sent it!).</p>
+
+            <div class="button-group">
+                <button onclick="testNoCORS()" class="danger">Send Request Without CORS Headers</button>
+            </div>
+
+            <div class="error-box">
+                <strong>Expected behavior:</strong>
+                <ul style="margin-top: 10px;">
+                    <li>Request reaches the server ✓</li>
+                    <li>Server responds ✓</li>
+                    <li><strong>Browser blocks the response ✗</strong></li>
+                    <li>Console shows CORS error ✗</li>
+                </ul>
+            </div>
+
+            <div class="network-hint">
+                💡 In the Network tab, you'll see the request succeeded (200 OK), but JavaScript can't access the response!
+            </div>
+        </div>
+
+        <!-- Section 5: Custom Headers -->
+        <h2>5. Custom Headers <span class="badge preflight">Preflight Required</span></h2>
+        <div class="section">
+            <p>Custom headers always trigger a preflight request. The server must explicitly allow them.</p>
+
+            <input type="text" id="custom-token" placeholder="Enter custom token (e.g., secret123)" value="workshop-token">
+
+            <div class="button-group">
+                <button onclick="testCustomHeaders()">Send with Custom Header</button>
+            </div>
+
+            <div class="code-block">
+fetch('/api/cors/custom-headers', {
+  headers: {
+    'X-Workshop-Token': 'your-token-here',
+    'X-Custom-Header': 'demo-value'
+  }
+})
+  .then(r => r.json())
+  .then(data => console.log(data));
+                <button class="copy-btn" onclick="copyCode(this.previousElementSibling.textContent)">Copy</button>
+            </div>
+        </div>
+
+        <!-- Section 6: Origin Validation -->
+        <h2>6. Origin Validation</h2>
+        <div class="section">
+            <p>Servers can allow all origins (*) or specific origins only.</p>
+
+            <div class="button-group">
+                <button onclick="testPublicCORS()" class="success">Test Wildcard Origin (*)</button>
+                <button onclick="testSpecificOrigin()">Test Specific Origin</button>
+            </div>
+
+            <div class="info-box">
+                <strong>Security Note:</strong> <code>Access-Control-Allow-Origin: *</code> allows any website to access the API. Use specific origins for sensitive data!
+            </div>
+        </div>
+
+        <!-- Section 7: HTTP Methods -->
+        <h2>7. HTTP Methods Comparison</h2>
+        <div class="section">
+            <p>Different HTTP methods have different CORS requirements.</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Preflight?</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GET</td>
+                        <td>❌ No</td>
+                        <td>Simple request</td>
+                    </tr>
+                    <tr>
+                        <td>POST (form data)</td>
+                        <td>❌ No</td>
+                        <td>Simple if content-type is form-urlencoded or multipart</td>
+                    </tr>
+                    <tr>
+                        <td>POST (JSON)</td>
+                        <td>✅ Yes</td>
+                        <td>application/json triggers preflight</td>
+                    </tr>
+                    <tr>
+                        <td>PUT</td>
+                        <td>✅ Yes</td>
+                        <td>Always requires preflight</td>
+                    </tr>
+                    <tr>
+                        <td>DELETE</td>
+                        <td>✅ Yes</td>
+                        <td>Always requires preflight</td>
+                    </tr>
+                    <tr>
+                        <td>PATCH</td>
+                        <td>✅ Yes</td>
+                        <td>Always requires preflight</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="button-group">
+                <button onclick="testMethod('GET')">GET</button>
+                <button onclick="testMethod('POST')">POST</button>
+                <button onclick="testMethod('PUT')">PUT</button>
+                <button onclick="testMethod('DELETE')">DELETE</button>
+            </div>
+        </div>
+
+        <!-- Console Output -->
+        <h2>Console Output
+            <button class="clear-btn" onclick="clearConsole()">Clear</button>
+        </h2>
+        <div id="console-output" class="console">
+            <div class="console-line info">🚀 Ready! Click the buttons above to see CORS in action.</div>
+            <div class="console-line info">💡 Also open your browser's DevTools Network tab!</div>
+        </div>
+
+        <!-- Summary -->
+        <h2>Key Takeaways</h2>
+        <div class="section">
+            <div class="success-box">
+                <h3>✅ What You Should Know:</h3>
+                <ul>
+                    <li>Same-origin requests work without CORS</li>
+                    <li>Cross-origin requests need <code>Access-Control-Allow-Origin</code> header from the server</li>
+                    <li>Simple requests (GET, simple POST) don't need preflight</li>
+                    <li>Complex requests (JSON, custom headers, PUT/DELETE) trigger OPTIONS preflight</li>
+                    <li>The browser blocks responses without proper CORS headers</li>
+                    <li>CORS is a browser security feature - the server still receives the request!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Display current origin
+        document.getElementById('current-origin').textContent = window.location.origin;
+
+        // Console logging
+        function logToConsole(message, type = 'info') {
+            const console = document.getElementById('console-output');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+
+            const timestamp = new Date().toLocaleTimeString();
+            const icon = {
+                'success': '✓',
+                'error': '✗',
+                'warning': '⚠',
+                'info': '➜'
+            }[type] || '➜';
+
+            line.textContent = `[${timestamp}] ${icon} ${message}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+            logToConsole('Console cleared', 'info');
+        }
+
+        // Test functions
+        async function testSameOrigin() {
+            logToConsole('Testing same-origin request...', 'info');
+            try {
+                const response = await fetch('/api/cors/public');
+                const data = await response.json();
+                logToConsole(`Same-origin request succeeded: ${JSON.stringify(data)}`, 'success');
+                logToConsole('No CORS headers needed for same-origin!', 'info');
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCrossOrigin() {
+            logToConsole('Testing cross-origin request (will fail)...', 'warning');
+            try {
+                // Try to fetch from a different origin without CORS
+                const response = await fetch('https://www.google.com/');
+                logToConsole('This should not appear!', 'error');
+            } catch (error) {
+                logToConsole(`CORS Error (expected): ${error.message}`, 'error');
+                logToConsole('The browser blocked this cross-origin request!', 'warning');
+            }
+        }
+
+        async function testSimpleCORS() {
+            logToConsole('Sending simple CORS request (GET)...', 'info');
+            try {
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/simple');
+                const data = await response.json();
+                logToConsole(`Simple CORS success: ${JSON.stringify(data)}`, 'success');
+                logToConsole('✓ Check Network tab - only ONE request (no OPTIONS)', 'info');
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testPreflightCORS() {
+            logToConsole('Sending preflight CORS request (POST + JSON)...', 'info');
+            logToConsole('👀 WATCH Network tab for TWO requests!', 'warning');
+            try {
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/preflight', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        participant: 'Workshop Attendee',
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                const data = await response.json();
+                logToConsole(`Preflight CORS success: ${JSON.stringify(data)}`, 'success');
+                logToConsole('✓ Check Network tab - you should see OPTIONS + POST', 'info');
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testNoCORS() {
+            logToConsole('Sending request to endpoint WITHOUT CORS headers...', 'warning');
+            try {
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/no-cors');
+                const data = await response.json();
+                logToConsole('This should not appear (browser should block it)!', 'error');
+            } catch (error) {
+                logToConsole(`CORS Error (expected): ${error.message}`, 'error');
+                logToConsole('✓ Request reached server, but browser blocked response!', 'warning');
+                logToConsole('Check Network tab - you\'ll see the request with a CORS error', 'info');
+            }
+        }
+
+        async function testCustomHeaders() {
+            const token = document.getElementById('custom-token').value || 'workshop-token';
+            logToConsole('Sending request with custom headers...', 'info');
+            logToConsole('👀 This will trigger preflight (OPTIONS)', 'warning');
+            try {
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/custom-headers', {
+                    headers: {
+                        'X-Workshop-Token': token,
+                        'X-Custom-Header': 'demo-value'
+                    }
+                });
+                const data = await response.json();
+                logToConsole(`Custom headers success: ${JSON.stringify(data)}`, 'success');
+                logToConsole('✓ Server received custom headers!', 'info');
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testPublicCORS() {
+            logToConsole('Testing wildcard origin (Access-Control-Allow-Origin: *)...', 'info');
+            try {
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/public');
+                const data = await response.json();
+                logToConsole(`Public CORS success: ${JSON.stringify(data)}`, 'success');
+                logToConsole('✓ Wildcard allows all origins', 'info');
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSpecificOrigin() {
+            logToConsole('Testing specific origin restriction...', 'info');
+            try {
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/specific-origin');
+                const data = await response.json();
+                logToConsole(`Specific origin result: ${JSON.stringify(data)}`, 'success');
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testMethod(method) {
+            logToConsole(`Testing ${method} request...`, 'info');
+            try {
+                const options = {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+
+                if (method !== 'GET') {
+                    options.body = JSON.stringify({ method: method, test: true });
+                }
+
+                const response = await fetch('https://demo1.fewbytes.com/api/cors/preflight', options);
+                const data = await response.json();
+                logToConsole(`${method} request success: ${JSON.stringify(data)}`, 'success');
+
+                if (['PUT', 'DELETE', 'PATCH'].includes(method)) {
+                    logToConsole(`✓ ${method} triggered preflight (check Network tab)`, 'info');
+                }
+            } catch (error) {
+                logToConsole(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code.trim()).then(() => {
+                logToConsole('Code copied to clipboard!', 'success');
+            });
+        }
+    </script>
+</body>
+</html>

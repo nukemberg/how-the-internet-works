@@ -192,6 +192,15 @@
     </header>
 
     <div class="container">
+        <!-- CORS Demo Link -->
+        <section class="section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center;">
+            <h2 style="color: white; border-bottom: 2px solid white;">🎯 Interactive CORS Demonstration</h2>
+            <p style="font-size: 1.1em; margin: 20px 0;">Learn about Cross-Origin Resource Sharing with live, interactive examples!</p>
+            <a href="/cors-demo.html" style="display: inline-block; background: white; color: #667eea; padding: 15px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 1.1em; margin-top: 10px;">
+                Launch CORS Demo →
+            </a>
+        </section>
+
         <!-- URL Anatomy Section -->
         <section class="section">
             <h2>Part 1: URL Anatomy</h2>
@@ -456,7 +465,55 @@
         <section class="section" id="section-api">
             <h2>API Endpoints for Testing</h2>
 
-            <h3>CORS Test Endpoint</h3>
+            <h3>CORS Endpoints (Part 5A)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>CORS Type</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>/api/cors/no-cors</code></td>
+                        <td>❌ Blocked</td>
+                        <td>No CORS headers - browser blocks response</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cors/simple</code></td>
+                        <td>✅ Simple</td>
+                        <td>Simple CORS (no preflight)</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cors/preflight</code></td>
+                        <td>🔄 Preflight</td>
+                        <td>POST with JSON - triggers OPTIONS request</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cors/custom-headers</code></td>
+                        <td>🔄 Preflight</td>
+                        <td>Requires custom headers (X-Workshop-Token)</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cors/specific-origin</code></td>
+                        <td>🔒 Restricted</td>
+                        <td>Only allows demo.fewbytes.com origin</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cors/credentials</code></td>
+                        <td>🔑 Credentials</td>
+                        <td>Allows credentials (cookies)</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cors/public</code></td>
+                        <td>🌐 Public</td>
+                        <td>Wildcard origin (*) - allows all</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>General Utility Endpoints</h3>
             <table>
                 <thead>
                     <tr>
@@ -468,18 +525,18 @@
                 <tbody>
                     <tr>
                         <td><code>/api/demo</code></td>
-                        <td>POST</td>
-                        <td>Test preflight CORS request (OPTIONS)</td>
+                        <td>GET, POST</td>
+                        <td>General CORS testing</td>
                     </tr>
                     <tr>
                         <td><code>/api/headers</code></td>
                         <td>GET</td>
-                        <td>Returns request headers received by server</td>
+                        <td>Returns all request headers received by server</td>
                     </tr>
                     <tr>
                         <td><code>/api/timing</code></td>
                         <td>GET</td>
-                        <td>Returns server processing time info</td>
+                        <td>Returns server processing time and metrics</td>
                     </tr>
                 </tbody>
             </table>
